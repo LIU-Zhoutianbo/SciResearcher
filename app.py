@@ -13,6 +13,28 @@ def process_pdf(pdf_file):
     if pdf_file is None:
         return "请上传PDF文件"
     
+    # 检查API密钥
+    from services.model_factory import model_factory
+    if not model_factory.api_key or model_factory.api_key == "your_api_key_here":
+        return """❌ 未配置API密钥！
+
+请按以下步骤配置：
+
+**在ModelScope上：**
+1. 点击右上角"设置"图标 ⚙️
+2. 找到"环境变量"或"Secrets"
+3. 添加变量：
+   - 名称: `OPENAI_API_KEY`
+   - 值: 你的DashScope API密钥
+4. 保存并重启应用
+
+**获取API密钥：**
+访问 https://dashscope.console.aliyun.com/apiKey
+
+**本地运行：**
+编辑 `.env` 文件，填入你的API密钥
+"""
+    
     try:
         from services.pdf_service import PDFService
         from services.vector_store import VectorStore
@@ -109,6 +131,14 @@ def query_research(question, history):
     """查询研究问题 - 简化版本，不使用完整工作流"""
     if not question.strip():
         return history
+    
+    # 检查API密钥
+    from services.model_factory import model_factory
+    if not model_factory.api_key or model_factory.api_key == "your_api_key_here":
+        error_msg = """❌ 未配置API密钥！请先在设置中配置 OPENAI_API_KEY
+
+获取密钥：https://dashscope.console.aliyun.com/apiKey"""
+        return history + [[question, error_msg]]
     
     try:
         from services.vector_store import VectorStore

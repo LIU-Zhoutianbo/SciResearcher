@@ -24,24 +24,36 @@ license: Apache License 2.0
 
 ## 🚀 快速开始
 
-### 1. 克隆项目
+### 在ModelScope上使用（推荐）
+
+1. **访问应用**: https://www.modelscope.cn/studios/liuzhoutianbo/SciResearcher
+2. **配置API密钥**:
+   - 点击右上角 ⚙️ 设置
+   - 添加环境变量 `OPENAI_API_KEY`
+   - 填入你的DashScope API密钥（[获取密钥](https://dashscope.console.aliyun.com/apiKey)）
+   - 保存并重启
+3. **开始使用**: 上传PDF，提出问题！
+
+### 本地部署
+
+#### 1. 克隆项目
 ```bash
 git clone https://www.modelscope.cn/studios/liuzhoutianbo/SciResearcher.git
 cd SciResearcher
 ```
 
-### 2. 安装依赖
+#### 2. 安装依赖
 ```bash
 pip install -r requirements.txt
 ```
 
-### 3. 配置环境
+#### 3. 配置环境
 ```bash
 cp .env.example .env
 # 编辑 .env 填入你的DashScope API密钥
 ```
 
-### 4. 启动应用
+#### 4. 启动应用
 ```bash
 # Gradio界面（推荐）
 python app.py
