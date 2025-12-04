@@ -179,9 +179,10 @@ https://dashscope.console.aliyun.com/apiKey
         return f"❌ 处理失败: {str(e)}\n\n详细错误:\n{traceback.format_exc()}"
 
 def query_research(question, history):
-    """查询研究问题 - 简化版本，不使用完整工作流"""
+    """查询研究问题 - 流式输出版本"""
     if not question.strip():
-        return history
+        yield history
+        return
     
     # 检查API密钥
     from services.model_factory import model_factory
@@ -189,7 +190,8 @@ def query_research(question, history):
         error_msg = """❌ 未配置API密钥！请先在设置中配置 OPENAI_API_KEY
 
 获取密钥：https://dashscope.console.aliyun.com/apiKey"""
-        return history + [[question, error_msg]]
+        yield history + [[question, error_msg]]
+        return
     
     try:
         from services.vector_store import VectorStore
@@ -231,13 +233,14 @@ def query_research(question, history):
         
         context = "\n\n".join(context_sections) if context_sections else "暂无相关文档，我将基于通用知识回答"
         
-        # 直接调用LLM
+        # 直接调用LLM - 启用流式输出
         llm = ChatOpenAI(
             model=model_factory.get_coder_model(),
             api_key=model_factory.api_key,
             base_url=model_factory.base_url,
-            temperature=0.8,  # 提高创造性
-            max_tokens=2000   # 允许更长回答
+            temperature=0.8,
+            max_tokens=2000,
+            streaming=True  # 启用流式输出
         )
         
         # 构建系统提示词
@@ -280,19 +283,21 @@ def query_research(question, history):
             {"role": "user", "content": user_prompt}
         ]
         
-        response = llm.invoke(messages).content
+        # 流式输出
+        response_text = ""
+        for chunk in llm.stream(messages):
+            if hasattr(chunk, 'content'):
+                response_text += chunk.content
+                # 实时更新显示
+                yield history + [[question, response_text]]
         
         # 保存到数据库
         chat_db.add_message(session_id, "user", question)
-        chat_db.add_message(session_id, "assistant", response)
+        chat_db.add_message(session_id, "assistant", response_text)
         
-        # 返回tuples格式 [[user, assistant], ...]
-        new_history = history + [[question, response]]
-        
-        return new_history
     except Exception as e:
         error_msg = f"❌ 查询失败: {str(e)}"
-        return history + [[question, error_msg]]
+        yield history + [[question, error_msg]]
 
 # 创建Gradio界面
 with gr.Blocks(title="SciResearcher - 科研助手") as demo:
