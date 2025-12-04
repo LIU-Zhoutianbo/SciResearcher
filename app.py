@@ -125,7 +125,8 @@ def process_pdf(pdf_file):
                 vector_store.add_documents(texts_to_add, metadatas_to_add)
             except Exception as e:
                 if "401" in str(e) or "Incorrect API key" in str(e):
-                    return """❌ API密钥错误！
+                    api_key_status = '已配置' if model_factory.api_key and len(model_factory.api_key) > 10 else '未配置'
+                    return f"""❌ API密钥错误！
 
 **请检查配置：**
 
@@ -138,8 +139,11 @@ def process_pdf(pdf_file):
 https://dashscope.console.aliyun.com/apiKey
 
 **当前配置状态：**
-- API Key: {'已配置' if model_factory.api_key and len(model_factory.api_key) > 10 else '未配置'}
+- API Key: {api_key_status}
 - Base URL: {model_factory.base_url}
+- 密钥长度: {len(model_factory.api_key) if model_factory.api_key else 0}
+
+**错误详情：** {str(e)[:200]}
 """
                 raise
         
