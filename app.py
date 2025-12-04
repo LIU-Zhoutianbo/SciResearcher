@@ -2,11 +2,25 @@
 import gradio as gr
 from pathlib import Path
 import uuid
+import os
 from services.chat_history import ChatHistoryDB
+from services.model_factory import model_factory
 
 # 初始化服务
 chat_db = ChatHistoryDB()
 session_id = str(uuid.uuid4())  # 当前会话ID
+
+# 启动时检查配置
+print("\n" + "="*50)
+print("🔬 SciResearcher 启动检查")
+print("="*50)
+print(f"API密钥状态: {'✓ 已配置' if model_factory.api_key else '✗ 未配置'}")
+if model_factory.api_key:
+    print(f"API密钥长度: {len(model_factory.api_key)}")
+    print(f"API密钥前缀: {model_factory.api_key[:10]}...")
+print(f"Base URL: {model_factory.base_url}")
+print(f"环境变量 OPENAI_API_KEY: {'存在' if os.environ.get('OPENAI_API_KEY') else '不存在'}")
+print("="*50 + "\n")
 
 def process_pdf(pdf_file):
     """处理上传的PDF - 增强版，包含图片理解"""
@@ -107,7 +121,27 @@ def process_pdf(pdf_file):
         
         # 3. 批量添加到向量库
         if texts_to_add:
-            vector_store.add_documents(texts_to_add, metadatas_to_add)
+            try:
+                vector_store.add_documents(texts_to_add, metadatas_to_add)
+            except Exception as e:
+                if "401" in str(e) or "Incorrect API key" in str(e):
+                    return """❌ API密钥错误！
+
+**请检查配置：**
+
+1. 确认已在ModelScope设置中添加 `OPENAI_API_KEY` 环境变量
+2. 确认API密钥格式正确（以 `sk-` 开头）
+3. 确认API密钥有效且有余额
+4. 保存后需要重启应用
+
+**获取API密钥：**
+https://dashscope.console.aliyun.com/apiKey
+
+**当前配置状态：**
+- API Key: {'已配置' if model_factory.api_key and len(model_factory.api_key) > 10 else '未配置'}
+- Base URL: {model_factory.base_url}
+"""
+                raise
         
         return f"""✅ PDF处理成功！
 

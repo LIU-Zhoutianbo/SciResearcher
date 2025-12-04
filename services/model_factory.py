@@ -3,15 +3,23 @@ import os
 from openai import OpenAI
 from dotenv import load_dotenv
 
+# 加载.env文件（本地开发）
 load_dotenv()
 
 class ModelFactory:
     """统一的模型客户端工厂"""
     
     def __init__(self):
-        self.api_key = os.getenv("OPENAI_API_KEY")
-        self.base_url = os.getenv("OPENAI_BASE_URL")
+        # 优先从环境变量读取（支持ModelScope等云平台）
+        self.api_key = os.environ.get("OPENAI_API_KEY") or os.getenv("OPENAI_API_KEY")
+        self.base_url = os.environ.get("OPENAI_BASE_URL") or os.getenv("OPENAI_BASE_URL", "https://dashscope.aliyuncs.com/compatible-mode/v1")
         self._client = None
+        
+        # 调试信息
+        if self.api_key:
+            print(f"✓ API密钥已加载 (长度: {len(self.api_key)})")
+        else:
+            print("✗ 警告: 未找到API密钥！")
     
     @property
     def client(self) -> OpenAI:
