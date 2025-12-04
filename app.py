@@ -286,19 +286,13 @@ def query_research(question, history):
         chat_db.add_message(session_id, "user", question)
         chat_db.add_message(session_id, "assistant", response)
         
-        # 返回messages格式 (Gradio 6.x)
-        new_history = history + [
-            {"role": "user", "content": question},
-            {"role": "assistant", "content": response}
-        ]
+        # 返回tuples格式 [[user, assistant], ...]
+        new_history = history + [[question, response]]
         
         return new_history
     except Exception as e:
         error_msg = f"❌ 查询失败: {str(e)}"
-        return history + [
-            {"role": "user", "content": question},
-            {"role": "assistant", "content": error_msg}
-        ]
+        return history + [[question, error_msg]]
 
 # 创建Gradio界面
 with gr.Blocks(title="SciResearcher - 科研助手") as demo:
@@ -390,8 +384,13 @@ with gr.Blocks(title="SciResearcher - 科研助手") as demo:
                 return []
             
             def load_history():
-                # 直接返回messages格式
-                return chat_db.get_history(session_id)
+                # 转换为tuples格式 [[user, assistant], ...]
+                msgs = chat_db.get_history(session_id)
+                history = []
+                for i in range(0, len(msgs), 2):
+                    if i + 1 < len(msgs):
+                        history.append([msgs[i]["content"], msgs[i+1]["content"]])
+                return history
             
             clear_btn.click(fn=clear_chat, outputs=[chatbot])
             load_btn.click(fn=load_history, outputs=[chatbot])
