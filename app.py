@@ -126,6 +126,12 @@ def process_pdf(pdf_file):
             except Exception as e:
                 if "401" in str(e) or "Incorrect API key" in str(e):
                     api_key_status = '已配置' if model_factory.api_key and len(model_factory.api_key) > 10 else '未配置'
+                    api_key_preview = ""
+                    if model_factory.api_key:
+                        # 显示前10位和后4位，中间用*代替
+                        key = model_factory.api_key
+                        api_key_preview = f"{key[:10]}...{key[-4:]}"
+                    
                     return f"""❌ API密钥错误！
 
 **请检查配置：**
@@ -134,14 +140,20 @@ def process_pdf(pdf_file):
 2. 确认API密钥格式正确（以 `sk-` 开头）
 3. 确认API密钥有效且有余额
 4. 保存后需要重启应用
+5. 检查密钥是否有多余的空格或换行符
 
 **获取API密钥：**
 https://dashscope.console.aliyun.com/apiKey
 
 **当前配置状态：**
 - API Key: {api_key_status}
-- Base URL: {model_factory.base_url}
+- 密钥预览: {api_key_preview}
 - 密钥长度: {len(model_factory.api_key) if model_factory.api_key else 0}
+- Base URL: {model_factory.base_url}
+
+**本地测试密钥（前10位）：** sk-a5ddd4ee
+
+**对比：** 如果上面的"密钥预览"和"本地测试密钥"不一致，说明ModelScope上配置的密钥不对！
 
 **错误详情：** {str(e)[:200]}
 """
