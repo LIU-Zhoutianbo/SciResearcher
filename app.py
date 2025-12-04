@@ -20,6 +20,7 @@ if model_factory.api_key:
     print(f"API密钥前缀: {model_factory.api_key[:10]}...")
 print(f"Base URL: {model_factory.base_url}")
 print(f"环境变量 OPENAI_API_KEY: {'存在' if os.environ.get('OPENAI_API_KEY') else '不存在'}")
+model_factory.print_config()
 print("="*50 + "\n")
 
 def process_pdf(pdf_file):

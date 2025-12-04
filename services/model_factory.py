@@ -29,6 +29,13 @@ class ModelFactory:
         else:
             print("✗ 警告: 未找到API密钥！")
     
+    def print_config(self):
+        """打印当前配置"""
+        print(f"📋 模型配置:")
+        print(f"  - VL模型: {self.get_vl_model()}")
+        print(f"  - Embed模型: {self.get_embed_model()}")
+        print(f"  - Coder模型: {self.get_coder_model()}")
+    
     @property
     def client(self) -> OpenAI:
         """获取OpenAI客户端"""
@@ -38,15 +45,16 @@ class ModelFactory:
     
     def get_vl_model(self) -> str:
         """获取视觉模型名称"""
-        return os.getenv("QWEN_VL_MODEL", "qwen-vl-max")
+        return os.environ.get("QWEN_VL_MODEL") or os.getenv("QWEN_VL_MODEL", "qwen-vl-max")
     
     def get_embed_model(self) -> str:
         """获取嵌入模型名称"""
-        return os.getenv("QWEN_EMBED_MODEL", "text-embedding-3-small")
+        # 使用Qwen的embedding模型
+        return os.environ.get("QWEN_EMBED_MODEL") or os.getenv("QWEN_EMBED_MODEL", "text-embedding-v2")
     
     def get_coder_model(self) -> str:
         """获取代码模型名称"""
-        return os.getenv("QWEN_CODER_MODEL", "qwen-coder-plus")
+        return os.environ.get("QWEN_CODER_MODEL") or os.getenv("QWEN_CODER_MODEL", "qwen-plus")
 
 # 全局实例
 model_factory = ModelFactory()
